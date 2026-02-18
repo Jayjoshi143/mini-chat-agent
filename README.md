@@ -21,7 +21,7 @@ cp .env.example .env
 Open `.env` and fill in your key:
 
 ```env
-OPENAI_API_KEY=sk-...your-key-here...
+OPENAI_API_KEY=your_key_here
 ```
 
 ### 3. Run the app
@@ -47,6 +47,7 @@ Once running, type any high-level goal and press Enter:
 | Command | Description |
 |---|---|
 | `/help` | Show available commands and example goals |
+| `/tools` | List of all the tools available |
 | `/clear` | Clear the terminal screen |
 | `/exit` | Exit the application |
 
