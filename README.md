@@ -4,82 +4,6 @@ A lightweight agentic system that uses a **Plan-then-Execute** architecture with
 
 ---
 
-## 🏗️ Architecture
-
-```
-User Goal
-    │
-    ▼
-┌──────────┐      JSON plan      ┌─────────────┐
-│ Planner  │ ─────────────────►  │  AgentState │
-│ (OpenAI) │                     │  (in-memory)│
-└──────────┘                     └──────┬──────┘
-                                        │ steps[]
-                                        ▼
-                               ┌────────────────┐
-                               │  Tool Registry  │
-                               │  (MCP layer)    │
-                               │  • file_read    │
-                               │  • file_write   │
-                               │  • math_calc    │
-                               │  • text_trans   │
-                               └────────┬────────┘
-                                        │ results
-                                        ▼
-                               ┌────────────────┐
-                               │  Synthesizer   │
-                               │  (OpenAI)      │
-                               └────────┬───────┘
-                                        │
-                                        ▼
-                               ✨ Final Output
-```
-
-### Why Plan-then-Execute?
-
-This architecture was chosen because:
-
-| Concern | Benefit |
-|---|---|
-| **Separation of concerns** | Planning logic is fully isolated from execution logic. Each tool is a pure function. |
-| **Predictability** | The plan is generated once, making the agent loop deterministic and easy to trace/debug. |
-| **Extensibility** | New tools register themselves in the `ToolRegistry` and are automatically exposed to the planner prompt. |
-| **Simplicity** | Avoids the overhead of full ReAct (Reason+Act) loops with dynamic re-planning, while remaining powerful for multi-step tasks. |
-
----
-
-## 📁 Project Structure
-
-```
-mini-chat-app/
-├── src/
-│   ├── agent/
-│   │   ├── planner.ts        # Goal → structured plan via OpenAI
-│   │   └── taskRunner.ts     # Core agent loop (plan → execute → synthesize)
-│   ├── tools/
-│   │   ├── registry.ts       # Central MCP tool registry
-│   │   ├── fileSystemTool.ts # MCP tool: read/write local files
-│   │   ├── mathTool.ts       # MCP tool: safe math expression evaluator
-│   │   └── textTool.ts       # MCP tool: text transformations
-│   ├── types/
-│   │   └── index.ts          # All TypeScript interfaces & types
-│   ├── utils/
-│   │   └── logger.ts         # Colored console logger (chalk)
-│   └── cli.ts                # Terminal chat entry point
-├── tests/
-│   └── taskRunner.test.ts    # Jest tests for tools & registry
-├── workspace/                # Created automatically — agent reads/writes here
-├── .env.example
-├── .eslintrc.json
-├── .prettierrc
-├── jest.config.ts
-├── package.json
-├── tsconfig.json
-└── README.md
-```
-
----
-
 ## 🚀 Getting Started
 
 ### 1. Install dependencies
@@ -98,15 +22,11 @@ Open `.env` and fill in your key:
 
 ```env
 OPENAI_API_KEY=sk-...your-key-here...
-OPENAI_MODEL=gpt-4o-mini   # or gpt-4o for better reasoning
-DEBUG=false                 # set to true for verbose tool logs
 ```
 
 ### 3. Run the app
 
 ```bash
-npm start
-# or
 npm run dev
 ```
 
@@ -118,7 +38,7 @@ Once running, type any high-level goal and press Enter:
 
 ```
 > Your goal: Calculate 42 * 99 and save the result to result.txt
-> Your goal: Transform "hello world" to uppercase and count its characters
+> Your goal: Transform "mini agent app" to uppercase and count its characters
 > Your goal: Write a motivational message to motivation.txt, then read it back
 ```
 
@@ -174,14 +94,6 @@ npm run format     # Prettier
 
 4. **Streaming output** — Use OpenAI's streaming API to show the agent's reasoning in real time as it is generated.
 
-5. **Proper MCP protocol** — Integrate the actual [Model Context Protocol SDK](https://github.com/modelcontextprotocol/typescript-sdk) for standardized tool definitions and transport.
-
-6. **Persistent state** — Persist `AgentState` to disk so long-running tasks survive restarts.
-
-7. **Error recovery** — If a tool fails, add a retry/fallback step in the planner rather than continuing with a broken intermediate result.
+5. **Error recovery** — If a tool fails, add a retry/fallback step in the planner rather than continuing with a broken intermediate result.
 
 ---
-
-## 📄 License
-
-MIT

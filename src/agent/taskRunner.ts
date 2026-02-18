@@ -1,8 +1,8 @@
-import OpenAI from "openai";
-import { AgentState, AgentStep, ToolName } from "../types";
-import { planGoal } from "./planner";
-import { getToolByName } from "../tools/registry";
-import { logger } from "../utils/logger";
+import OpenAI from 'openai';
+import { AgentState, AgentStep, ToolName } from '../types';
+import { planGoal } from './planner';
+import { getToolByName } from '../tools/registry';
+import { logger } from '../utils/logger';
 
 const MAX_ITERATIONS = 20;
 
@@ -19,9 +19,9 @@ ${state.steps
       `Step ${i + 1}: ${s.description}\n` +
       (s.result
         ? `  Result: ${s.result.success ? s.result.output : `ERROR: ${s.result.error}`}`
-        : "  Result: (skipped)")
+        : '  Result: (skipped)')
   )
-  .join("\n\n")}
+  .join('\n\n')}
 
 Produce a clear, concise final answer or summary that directly addresses the original goal.
 `.trim();
@@ -33,35 +33,27 @@ const executeStep = async (step: AgentStep): Promise<AgentStep> => {
   }
 
   logger.step(step.id, step.description);
-  logger.tool(
-    step.toolName,
-    `Calling with input: ${JSON.stringify(step.toolInput)}`
-  );
+  logger.tool(step.toolName, `Calling with input: ${JSON.stringify(step.toolInput)}`);
 
   const tool = getToolByName(step.toolName as ToolName);
   if (!tool) {
     const error = `Tool "${step.toolName}" not found in registry.`;
     logger.error(error);
-    return { ...step, result: { success: false, output: "", error } };
+    return { ...step, result: { success: false, output: '', error } };
   }
 
   const result = await tool.execute(step.toolInput);
-  logger.result(
-    result.success ? result.output : (result.error ?? "Unknown error")
-  );
+  logger.result(result.success ? result.output : (result.error ?? 'Unknown error'));
   return { ...step, result };
 };
 
-const synthesizeFinalOutput = async (
-  client: OpenAI,
-  state: AgentState
-): Promise<string> => {
+const synthesizeFinalOutput = async (client: OpenAI, state: AgentState): Promise<string> => {
   const completion = await client.chat.completions.create({
-    model: process.env["OPENAI_MODEL"] ?? "gpt-4o-mini",
-    messages: [{ role: "user", content: buildSynthesisPrompt(state) }],
-    temperature: 0.4
+    model: process.env['OPENAI_MODEL'] ?? 'gpt-4o-mini',
+    messages: [{ role: 'user', content: buildSynthesisPrompt(state) }],
+    temperature: 0.4,
   });
-  return completion.choices[0]?.message?.content?.trim() ?? "Task complete.";
+  return completion.choices[0]?.message?.content?.trim() ?? 'Task complete.';
 };
 
 const initState = (goal: string): AgentState => ({
@@ -70,7 +62,7 @@ const initState = (goal: string): AgentState => ({
   intermediateResults: [],
   finalOutput: null,
   isComplete: false,
-  iterationCount: 0
+  iterationCount: 0,
 });
 
 /**
@@ -90,10 +82,7 @@ const initState = (goal: string): AgentState => ({
  * - Simplicity: avoids the complexity of full ReAct (Reason + Act) loops with dynamic re-planning,
  *   while still being powerful enough for multi-step tasks.
  */
-export const runTask = async (
-  client: OpenAI,
-  goal: string
-): Promise<AgentState> => {
+export const runTask = async (client: OpenAI, goal: string): Promise<AgentState> => {
   logger.goal(goal);
   logger.thinking();
 
@@ -110,7 +99,7 @@ export const runTask = async (
     toolName: s.toolName,
     toolInput: s.toolInput,
     result: null,
-    reasoning: s.description
+    reasoning: s.description,
   }));
 
   // ── Phase 2: Execute ───────────────────────────────────────────────────────
@@ -132,7 +121,7 @@ export const runTask = async (
 
   // ── Phase 3: Synthesize ────────────────────────────────────────────────────
   logger.separator();
-  logger.info("Synthesizing final output from step results...");
+  logger.info('Synthesizing final output from step results...');
 
   state.finalOutput = await synthesizeFinalOutput(client, state);
   state.isComplete = true;

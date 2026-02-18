@@ -1,6 +1,6 @@
-import chalk from "chalk";
+import chalk from 'chalk';
 
-const isDebug = process.env.DEBUG === "true";
+const isDebug = process.env.DEBUG === 'true';
 
 export const logger = {
   goal: (msg: string): void => {
@@ -38,10 +38,10 @@ export const logger = {
   },
 
   thinking: (): void => {
-    process.stdout.write(chalk.dim("\n🤔 Agent is thinking...\n"));
+    process.stdout.write(chalk.dim('\n🤔 Agent is thinking...\n'));
   },
 
   separator: (): void => {
-    console.log(chalk.gray("─".repeat(60)));
-  }
+    console.log(chalk.gray('─'.repeat(60)));
+  },
 };

@@ -1,10 +1,6 @@
 // ─── Tool Types ────────────────────────────────────────────────────────────────
 
-export type ToolName =
-  | "file_read"
-  | "file_write"
-  | "math_calculate"
-  | "text_transform";
+export type ToolName = 'file_read' | 'file_write' | 'math_calculate' | 'text_transform';
 
 export interface ToolInput {
   [key: string]: string | number | boolean;
@@ -25,7 +21,7 @@ export interface MCPTool {
 
 export interface ToolParameter {
   name: string;
-  type: "string" | "number" | "boolean";
+  type: 'string' | 'number' | 'boolean';
   description: string;
   required: boolean;
 }
@@ -53,7 +49,7 @@ export interface AgentState {
 // ─── LLM Types ─────────────────────────────────────────────────────────────────
 
 export interface ChatMessage {
-  role: "system" | "user" | "assistant";
+  role: 'system' | 'user' | 'assistant';
   content: string;
 }
 

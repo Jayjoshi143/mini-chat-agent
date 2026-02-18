@@ -1,6 +1,6 @@
-import OpenAI from "openai";
-import { PlannerResponse, PlannedStep, ToolName } from "../types";
-import { getToolDescriptions } from "../tools/registry";
+import OpenAI from 'openai';
+import { PlannerResponse, PlannedStep, ToolName } from '../types';
+import { getToolDescriptions } from '../tools/registry';
 
 const buildPlannerSystemPrompt = (): string =>
   `
@@ -34,7 +34,7 @@ Response format:
 const parsePlannerResponse = (raw: string): PlannerResponse => {
   try {
     // Strip possible markdown code fences
-    const cleaned = raw.replace(/```json|```/g, "").trim();
+    const cleaned = raw.replace(/```json|```/g, '').trim();
     return JSON.parse(cleaned) as PlannerResponse;
   } catch {
     throw new Error(`Planner returned invalid JSON:\n${raw}`);
@@ -42,30 +42,27 @@ const parsePlannerResponse = (raw: string): PlannerResponse => {
 };
 
 const validateStep = (step: PlannedStep): PlannedStep => ({
-  description: String(step.description ?? ""),
+  description: String(step.description ?? ''),
   toolName: (step.toolName as ToolName) ?? null,
-  toolInput: step.toolInput ?? null
+  toolInput: step.toolInput ?? null,
 });
 
-export const planGoal = async (
-  client: OpenAI,
-  goal: string
-): Promise<PlannerResponse> => {
+export const planGoal = async (client: OpenAI, goal: string): Promise<PlannerResponse> => {
   const completion = await client.chat.completions.create({
-    model: process.env["OPENAI_MODEL"] ?? "gpt-4o-mini",
+    model: process.env['OPENAI_MODEL'] ?? 'gpt-4o-mini',
     messages: [
-      { role: "system", content: buildPlannerSystemPrompt() },
-      { role: "user", content: `Goal: ${goal}` }
+      { role: 'system', content: buildPlannerSystemPrompt() },
+      { role: 'user', content: `Goal: ${goal}` },
     ],
     temperature: 0.2,
-    response_format: { type: "json_object" }
+    response_format: { type: 'json_object' },
   });
 
-  const raw = completion.choices[0]?.message?.content ?? "";
+  const raw = completion.choices[0]?.message?.content ?? '';
   const parsed = parsePlannerResponse(raw);
 
   return {
-    reasoning: parsed.reasoning ?? "",
-    steps: (parsed.steps ?? []).map(validateStep)
+    reasoning: parsed.reasoning ?? '',
+    steps: (parsed.steps ?? []).map(validateStep),
   };
 };
